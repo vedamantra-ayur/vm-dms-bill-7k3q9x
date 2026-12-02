@@ -208,7 +208,7 @@
 
     <section class="step">
       <h2><span class="n">3</span>Check the items</h2>
-      <p class="hint">Change a product, quantity or rate here if needed. You can also reword the description that prints on the bill. Amber notes mean something needs a quick look. HSN codes are optional for now.</p>
+      <p class="hint">Change a product, quantity or rate here if needed. You can also reword the description that prints on the bill. Amber notes mean something needs a quick look. HSN codes are optional for now. A Buy 1 Get 1 Free offer is billed as one line: quantity = number of offers, unit = total weight of the pair, rate = the offer price.</p>
       <div class="tablewrap">
         <table class="items">
           <thead><tr><th>#</th><th>Product and description on bill</th><th>HSN code</th><th>Qty</th><th>UOM</th><th>Rate (₹)</th><th style="text-align:right">Net amount (₹)</th><th><span style="position:absolute;left:-9999px">Remove</span></th></tr></thead>
@@ -238,7 +238,9 @@
       <div class="amt" id="bTotal">₹0.00</div>
       <div class="words" id="bWords">NIL</div>
     </div>
-    <button class="primary" id="dlBtn" type="button">Download Word invoice</button>
+    <button class="primary" id="dlBtn" type="button">Download Word invoice (.doc)</button>
+    <div class="small">Opens in Word 2007 and every newer Word. Works without internet.</div>
+    <button class="ghost" id="dlDocxBtn" type="button">Download as .docx (newer Word only)</button>
     <div id="dlMsg" role="status" aria-live="polite"></div>
     <button class="ghost" id="newBtn" type="button">Start new order</button>
   </aside>
@@ -259,42 +261,82 @@ const DECLARATION = 'Certified that the particulars given above are true and cor
 const STAMP_B64 = '/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/2wBDAQMEBAUEBQkFBQkUDQsNFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBT/wAARCAC+APUDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD9U6KKKACiikoAWiikzQAgxQSK8x+If7RPw7+GGmXFzr3ivTYnjH/HtDcxyXD/APbPOa/Mv4y/t8fEX4neI9Vs/DV3Jonh2STy4LeP/WmOtKdKczWFP2h+mnjH9o/4b+A2uI9Z8V6fbXFv/rIUk3yD8q8M8Sf8FN/hPpVpL/ZkeraveJ9y2jtvLJr8vbmwjurj7RrWrXFzcyfvPKi/eeZXYab4Iu9ektv+Ea8HyReX/wAvN9/y0rp9gl8Z0+wpn0L4x/4KQfFfxjqEcng/w9b6RZR/9M/tPmf9dKp2/wC3V8fJo99xdaRY/wDXzbxx1yGkfBHxRfxxx32tf2Zbf8+1lHW1bfs8eGrX/kJX93fSSf8APW4o56dM19nTNTUv27vimLYW91420S13/wDLSxs/MkrjNf8A2lvGHje38jVvijr0Uf8A1Dbf7PXc6T8DPAml/v47CO5j/wCessnmVteG7XwZqnmR6LBplz9n/wBZ5Uf+rqPb0w9w+a9fi0LxHcS3eteM9e1e5/5Z/bY5JJKzrbQfCdr9mu4PFGp2NzH/AMtY7fy5I6+pbHWfB+qeIJNJg+wS6jH/AKyLy6i8Sap4E0G48jVv7MtrmT/llLHR7cOc+eb7xbf6z5cFx8VNTuY/+eV7JJVmPxR8RtGk/wCJL4st9Tj/AOetteV7hpvgP4deI45JLCw0y+/56eXWLq37N3gi/k8u38/TJP8Ap2uKXPADkPC37VXxU8B3ltPf2l3c/wDTT95X1X8Hv+CnHhTULeOw8e2t3o97H1vY4/Mj/wC2npXy5qX7PvijRpP+Ke8SyXMf/PK5rg/Emg67pdxJ/wAJZ4Pjvo/+f2y/d1r7OnUF7OnUP1o8MftZfC3xe/l6d4ot5T/tqRXqWia5YeI9PjvdOukurZ+kkZ4r8M9J0Hw1qknmaFrV3oeo/wDLO2vf3f8A5Er07wL+0Z8W/wBnjUI47ieS+06T/llL+8jkrKdA5vYH7IUV8nfCb/gor8N/HlrFBrNw/h/VAP3kUw+T86+n9B1+x8TaXb6lpt1HeWNwm+OWM8EVzHMaVFFFABRRRQAUUUUAFFFFABRRSGgBCc0hX3pjTLEhZztUdzXxr+0f+31p/wAPo9Q0bw3b/adWH7uO4k6Zppc+iHCDme8ftEfHHSvgX4CudVvL23t7+T5LOCU/6xq/Nv4s/wDBQb4kfEW0udK0m6j0PSpDsklt4/Lkkj/66V5N4/17xf8AFqS58S+LNZnufLk/1VzJ/wCi6j8C/Cq/+INx/oiSWOk/89Ja9KnQp0/4h2wp8m55z+/v9Q8yTzL6SSSvRvAv7PviXxRJ593/AMSiy/6af6yvddE+Gnhf4S6PJf3flyyR/wCsubms2P8AaMgik8z+wruXSf8An9jjrKpXqT/hmvOb/g34GeHvCUfmSQfbr3/nrLWB4k+PEGl+IP7C0LTZNTvY/wB35cUdet6JrNpr2l21/aSebbXEfmR14N8efC8/gjxJZeNPD0flXP8Ay8f8865qf7yp+8A734d/Fr/hLdQvdF1Kwk0jWrf/AJdpP+WleP8AimWP/hbF7YeMNWnttO/1kckclZ2kazrvhzxpZeN/FFhJLZXEf/HzbVtfF6/0LVNU0HxnaQf2nZSfu7iOtPZget/DzVPCd1o9zpPhqeS5jj/1nmeZXzz8PNen8B/Fi9jj/wCPK4kkt5K9w8E/FXw1dXFtaaFot3F9o/d+ZFb1xfjL4N6tql54rngg/eeZ9ot5f+elFMDkPhdrM918dPtcn/LxJJW1471mwl+Nl7JrWi3Gr6dbx+X5cUfmeXW14A+Deu6XceGNSkj8qSOSSS4/56Vmy694o8B/EjWtSk8NXGp215J5f+rrb92B6v8ADOXwnLb3t/oOmyaZ5f8Ax8eZH5deW23hLVvi1rmva1BrVxYx28nl2/lSV2mt/FCe6+GerX8ehXGmXPl+X5Usdea+BPjJpvhz4d3OmWEdx/b1x5n/ACz/AOWlZAepfAbxlqWqeH9Rt9an+03OlyeX9pkrqPC3xLsPGVxq3lweVZWf7v7TJ/q5K8bufP8ABHwzjsPMki17xBJ5lVvHWvf8K+8F2Xg/SY/N1GSPzLySOOlyByHq+peHPh78UPMgj+yS3Mf7vzLaTy5I64/VvhV4s8B+ZP4ev/7c06OP/kG337yqXw88B+DPGWn20+k3d/pmtW8f+keXJ/y0r07xT8S9F+H1vFBf3clzcxx/6uP/AFklP+GB8o6loOk6pJcxyW8nh7Xo5PM8u5/1clehfCX9of4jfs8apHb/AGu7/sn/AFn2aWTzI5K9fitfBnxu0eSeOOO5k/5aS/6uSOvJPG3gPXfhpb3KSQf8JD4Uk/5ZSf6y3rTnp1P3dQR+i/wH/bU8J/F/yrSa4t9PvfL/AOWknV/Svo+GaO6j3o6SIf40NfhDbaDJa/ZvEPgS7u5fL/eXFt/y0t6+7P2PP26NFn0e38KeMpBY30b4t7k9JK5qlP2ZzVKfY++qKy9C16x8RafHfadOLm2k6SCtSsjmCiiigAooooAKKK8O/aq/aAsfgR8Pri4kXzdVvo5I7OL1NAHE/tuftJ6H8KvhrqPh+11GO48V6nF5dva28mZI0/56P7V+YGm6D/akn/CQ+Jb+SLzJP3ccv+skrVsbWfx5ql74s8SzyfYv+mn/AC0rvfhv8NJPGWoR67q3/INj/wCPe2r0qf7s9KnD2ZJ4O+Gk/jy4j1bXfMi06P8A497avbYrWPS9Hkg0mCPzLeP93FHWb4p8RweCNLju/skktlHJ5cnlf8s65DxJoOpWt5H4w8H3fm+ZH5lxpv8AyzuI64qlT2gxLLxlpPxLt73wv4lsP7M1b/n2uf8A0ZHXkvim68WfD6OTwR5ccunXn7uzubn/AJ516LfXXhf4yaP5/nx6H4js/wDlrLJ5clvJWd4Nv7T4taXe+EPEP+k6jp/+r1KL/lpWlPQRY+G/i3U/hfpdloXijSbi1tv+Wd9H+8jr2DUrCw8ZeH7m0k8uWyvI65yK/tPh94Pjg8Q6lHc/Z4/9bL/y0ryjUvjdrvi24/s3wfpPlRf89az+MZ6v4b8OWHgjwfJpOtX8F9p0f/Pz/wA864/V/iD8LvC+nyWEEFpc20kn7y2to/MrF034D+IfFsnn+LNeuPLk/wCXaKSu90T4D+D9Bjj/ANA+0yR/8tZaPaU6ZkcHF+0FH9j8vw94Pn/6Z/u6T/haHxRv5I5LTwn5Ucn/AD1jr3q20u0sI/Lggjij/wCmUdWKy9vAOc8KufGXxf8AL/d+GoKr/wDC3/iNYf8AH/4Ikl8v/lrFXvtHlUe3D2h4NbftQWEUnka14au7GP8A5aV0/g7xv8MtZvI57CPTLG9k/wCetv5cld5qXhfTdUjkju7C3uY5P+esdef+JP2bvCes28n2S3k0y5/5620lHtKYjp9b+H1h4j1y21rzPNkt4/8AR4v+WdeJWVr4w+GnjjUdW1Lw1/bltcSf62L955dXbn4c/Eb4X/v/AA9q0mr20f8Ay7f/AGutrwT+0jBdXH9k+LLT+yNRj/d+Z/yzrSDNjp7nxv4a8G2enX/9k/Yb3VP+WUUflyV5br91d+Dfjh9rv4I77TtU/d/vf+eclet/EP4aWHxV0+yu7DUvs1zb/vLe5j/eR1i+G/gjd/25bat4o1b+17m3/wCPeq9pTMjo/hl8L7fwHeajdwXf2mPUJPMji8v/AFdd7fWscsfl3Eccscn/ACylrA8U+MtJ8Eaf9r1KeO2j/wCeVeJ3vxB1r403l7aaFq1voek28f8ArZZP3klY+/UEWPiR8Ebvw5cS+IfBkkltcx/vJLaKvLbmwj+I3mX+iwR6R4is/wB5JZRfu/tH/TSOvZP2ffHmrapcajoWrT/bvsf+ruak+Mfwg/1nijw1H9h1a3/eSRW3/LSu6nU9n+7qGx6z+wx+2fZ+GbQfD7x/cSW0onP2PUpP/Rclfoho+tWOvWEd7p1zHeWz9JYjkGvwu1LS4PGWjy67pv8Ao2vaf+81C2/56f8ATSvuT/gnp+0Z/wAJHfS+ENWu/KuRH/o8cj/6ySsq9P8A5eHLUpn39RRRXMcwUUUUAZet6rFo+kXl9P8A6q1gknf6IM1+Rf7Sfxxvv2nvivb28Vv5Wgaf+7t4v+mf/PSvtX/goN8fpvhL8Lx4f0p4xrfiKOS38zfh7e3x+8l/pX5zaJFJ4N8Jx/u/N1rWP3cf/TOOu6hT/wCXh00Kf/Lw3tI0b/hPPGFtoWmx/wDEh0v/AFn/AE0r6LisILXS/sFpJ9m8uPy4/K/5Z1ynwu8Gx+EvDdtH5f8Apsn7y4lrN+KPw01LXpP7W0XUri21GP8A5dvM/dyVzVKntKhqZ3iDwH4+lt72C08Q2+p2VxH5cltex1zHgTXvFHwbk+weKLCSXQZP9XcxfvPs9cfffEvxZo2oW2m2GpX/APaXmeXJZX0f+rr2zw3f+O7r7NBrum2FzZSR/vJI5K0/hiI9b+F/g/4oW8erQR/vJP8Al+sZPLrlNX1Tw18B9Lkg0X/TtauP+/ldP8TPiDYfCrQ/IsLSP7Tcf6uKKuL+Dnw0/wCEyuJPFHiGCTzJJPMjjkrP/r4BF4S+Gmu/FC4/tnxZPJFZSf6u2r3XQPC+m+HLOOCwtI7aP/plWlbRRxR+XHHViuGpU9oR7QKIu1FFZjJqhoopAFFFTUwIaKKKACuQ8bfCrQvHlv8A6faR/af+WdzH/rI66+il7QD5WvrXxn+zxqnn2nmanoMn/fv/AO11798O/iNpvxB0eO7tJI/tP/LS2/5510epaXBqlnJaXcccttJ/rI5a+Y/G3g3VvgP4oj8Q6FJJLpMkn7yP/nn/ANM67f4hR7Rq/wAINN8R+JJNT1qeTU4/+WdtL/q465jW/wBmnw1LqEl3aTz6ZHJ/rIopP3dd54A8eWHxB0OO/tJP3n/LSL/nnJXF/GyLxvrPl6b4atP9Gkj/AHlzTh7QDBl1mDwbJ/wjXgHTft175n+kXP8ArPLr2TRPtcWl20GpTxy3vl/vK8k8E/CDxZYaP9kk1a30jzP+Pj7NH5kkn/bSt6+8Jab8NNPufEt/d3ep3Nn+8/0m4rSYHnXxs8EXfw+8SR+MNFjk+zSSf6ZHHXDa35/gPXNF8Z+GpJIrK48u4jktpP8AVyf886+mPD/iPRfjT4LufLj/AHdxH5ckf/POvnnRLCDS9c1r4e6t5n2a4k/0OSX/AJZyV1U53NYH6y/srfG+L47fCyy1ori9g/0e7H/TSvZSK/I79iH9pSf9nvx/e+B9dtJJdF1S48v93/rLe4r9boZRJGjdmrmqQ9mzhqQsS0UUVkZn4f8Axi8Y6l8d/jPcXU+pT3sUUnlRySf8s460vh5pcnij4mRx+Z9pstLj8uOSuU+HlhJYeH9e8QySf6uPy469j/Z40H7B4Xkv5I/9JvJP9ZXpVP3dM9I7nxb4t/4Q23jnk027vrb/AJaSW0fmeXWTpPxp8J6zH/yE47GT/nlc/u5Kj8Wy+N7C4kn0mOwvtO/59pf3cleP3Pjy08ZXklpf+AY764t/9ZJZf6yuKnTMz23xR4D8PfEG3jk/d/bY/wB5HfW3+sjq79qn8G+E5JNWv/t0lvH/AKyvLPhvo2i3+uRfYI9e8PXMf7z7Nc/6urP7Sus+Vo9lpMc8kVzcSf8ALOjk/ecgji/BOl3fxp+IFzq2pfvdOt/+WUlfUFjax2FvHBBH5UcdcP8ABfwRB4N8J237uP7TcR+ZJXoFc1eZFQKKKK5gCpaiqWgYUUUUAFFFFABRRUVAEtFFHm0AFUtX0aDWdPubC7j822uI/Lkq75tFa7AfL/h/7X8B/iZJpsn/ACBdQ/1clfTkUvmxxyR/6uSvLf2h/C/9s+C/t8f/AB86fJ5kdXfgd43/AOEy8F23mf8AHzZ/6PJXRP8AeU/aFEniDXvGd/eXNhoWk/Zo4/8Al9uZKyY/gtf+I4/M8Wa7d6n5n+stopPLjr0GXQZ5fEEepf2lcRx+X/x5f8s62qz5wPOvhv8ACWP4c6pqMlpd+bZXH+rjrzr9p3wvPYXmk+LLD91JbyeXJLX0NLfwRf6yeOsHx1o0HijwnqNpJ5csckf7utKc/fGfLXj+WPS9Y8MfEK0j/wBZJb3EkX/LPzI6/Zn4Q/FPRPjP4E07xRocwmtblMOneOT+ND+NfkTLYWniP4D6lpkf7250uT/V179/wSz+JWpWGoan4J5udPmc3I8zrHXTUFUgfppRSDpRXMcR+Hlta/2N8H4/M8vzNQuP+WtfQXg2KPRvA9l5/l2scdv+8r558UeZL8O/Cn7z935le66/YXd/8L5ILD97cyWf7vyq6q56dQzrnwbd+KLeS70Lxhd/Z5P+2kdcnoHwv8Z/D68ubvSbu01OS4/561lfCr4X+N7XR5J49dk0jzJP+PaSOvQbbw54+sP+ZotJf+ulvQYnT+DbrXbq3l/t3TYLGT/plJXhXxIik8UfGyy03/Wxx19BeH4tWis/L1aeC5uf+ekVfPvhuWSX9oS58/8A1nmSVjAD6KlurTQdPjku7iO2to4/9ZLXB6/8c7G18yPRbSfV7n/pnH+7rmPiRfxy/Eyy03xLcSW2gyR/u/8AnnJJXregaDothb+ZpsEHl/8APWKuZmBx/hbXvH2vSeZf6TaaZH/01k/1lenR/coipK5zUKKKKBFPV9esNBs/td/dx20X/PWWSs7w3480LxbJJHpOpW9zJH/yy8yvNfElhH48+Mkei6l5kunafb/afs3/AD0q74t0HSfDnjDw5JotpHbajJcf6u2/5aR10ezMz1+iiP8A1VFc5oFeYx/FCeL4sSeF7uOOK2kj8y3lqz8UdZ8Z6N5f/CNWEFzH5f7yWX/WV8geJPGWrX/xAjv9WnuLa9t/9ZLbR/vI67aFD2hmffnmx/368B+KP2vRvi5pMkmrX9jpOqfu/Ntrj/VyVynwz8R6L48juYNd8Z6nY6j5n7vzbjy45I6zfijpfheLXLLTY9Sv76PzI/8ATvtHmRx1pCgI+j/C8utaNefYNWu49TspP+Pe+/5af9tK7SLtXh998KtW0bR7bVvC/iG7vpI4/M+w3snmRyV2nw3+KFh43t/Ik/0HWo/3dxYyf6yuapTGdhrdhHqml3sEkfm+ZH5dfN/7PF1PoPjzVtFkj/d/vPMir6Ylr5w8N3X2D9pDUY7f/VyeZWtP+GdED1/4vX+raX4LvbvRfMivY/8AnlXF+CfBGreLfD9tq2peKNW/0iP95HHJ5deyXP72P/nrXnV74o8Z6XJ5Fp4Tt5Y/+Wf+kVnACxbfBbQov3l3Pd30n/PS5uJK7m2tYLDT47SD/Vx/u68xl8R+PpdPuft/h63j8yOT97Fcf6upPgLql/deH737f9olkjuP+WlaCOL8JWsFh8WPFehf8s7zzP3VbP8AwT9ljsP2pYNJ+1eRHi58sf8APXy6p3Mv/GRH7uSOL/R/3n/fuuc8CXUfhf8AaYsr/SZJLa9j1CvS/wCXZr/y7P2pHSiobVvPtYnbqVFFeaeafh1qUsms/CfRZPM/497jy6+k9A/0/wAH2Xlz+V5lv+7kr5n8HWsevfCfWrSP/W2cnmV718GL+PWfh/p3mf8ALOPy5K6q53VDnNb0a7tfMkn+IUlt/wB+64v+1NN/eR/8LJv5f+mUVdX420bwBYR6jBcR+bqMkf8A00kryn4Qy/8ACOa5e+f4euNXjk/1f7ulTEfQ3wqljl0uSOPUrvU/+mlzHXkmrRR+F/2gI7iT/V3EleyeCfFs+sySQT6LJpEf/LPzZK8o/aV0afS9U0nxDBH+7j/dyVlD4wPcfEHhLSfGWn/ZNWsI7q2/6a15zc/Bu/8ACUn2vwn4ouNM8v8A5drmTzI69B8E69H4t8J2V/B+6kkjrg9S+EHiHWdQuftfiyT7FcSf6uKOuZ7mBkx/tBT+DdQj0zxpBb/9fumyeZHJVmX9qXw1FqEcEcFxLbf8/Pl1dsv2X/Cf2eSO7+0X0n/PSWSqX/DKGhfaPM/tO78v/nlWv+zgaukftLeD9U1D7JJdyWP/AE1uY/3ddHJ8X/B8X/Mdt5f+udUtE+A/g/Ro/wDkGx3Mn/PW5rp7HwH4esP9RpNpF/2zrm/diPnTxl8UI9B+KkfiXSYLi+tpLf7P5ssckdbXhLVPHd1rEniW78L/ANpyXEf+jy+Z/q46+h7nRrC6t/Le0glj/wCecsdWIoo4o/Ljj8qOtPbgeY/8Jl8Qv+WfgyP/AMCKj/tT4o6p/q9J0zTI/wDppJ5lepUVn7QDzb/hA/GGvR+XrviGOK2k/wBZFYx+XXMeNv2X9N16TTpNJn+w/Z/+Pj/ppXuFEkscX+sko9pUA4OX4GeDLrS7K0u9Fgufs8f+s/1clYupfs3eF7rT7m0tPPsY7j/WRxSeZXq0Uscsf7uSij2lQDz74Z+CNd8B/adJu9Sj1PQY/wDjz83/AFkddHc+A9BuvEFtrUlhHFqMf+ruY63qKPaGwSf6qvmzwb5eqftEatPH/wAs/Mr3H4h69H4c8H6jfyf8s468O/Zd0ufVNc1bXZ/+uddNP+GXA9o+JHiO78JeD9R1K0j825jj/d1xfhLxH8Qte8N22reXpl99o/1cX+rr0Hxbf2FrZ+RqVpcXNtcfu/3UfmVzFt8L7/RreSPw14hnsY5P3kdtJH5kcdFP2YBL4t8YaXp/n3/hqOXy/wDWfZrit7wTrMHiPQ47+Cw+w+ZJ/qpa53/hDfGeqfuL/wASx/Zv+Wn2aP8AeV3Gm2EejaXHaeZ5vl/8tZaJiPF9S8i6/aQjjjj/AHkdv+8kq7+zXo2m6z+3HpVvq3ly2X2i4kj83/lpJHH+7ql4Fuv7U+KnifVvL/d2/mR+ZWh+x34Tk+Kn7T8txiSO3s/MuXuIv4K7v+XZtU/hn670U2NdqAUVwnmH4hfCC1g0Hxhq2hXcnlfaI5Lf97XoPwP1SPS9Q1bw1P8AupLeTzI63P8AgoL4Jtfhj+0DpviHQ4/syahAk9xHH/BID1rzPxBr39jeJNF8b2Ef+hXn/HxXdU/eUzu/iHuviS60LQY5L/Uo7SL/AKayR14v42+NM91p9zJ4Xgt4ra3/ANZJL/rK9olsNF+IOj2093BHfW0n7z97WL/wrTwRYXHkSWFpFJJ/yyripzhTEeY/Bjxb4el/4m2u61J/bXmf8vMle0eMtBtPG/hO5tP3csVxH5kcteL6tLYaz40k8PeGtFsLaS3/ANZcyx/6uun+GfjzXZfGFz4W1aC3/wBHj/1ttWk6f/LwDF+APi3+wdUvfCd/+6kjk/d+bX0DXgXx1+H13peoR+MNC/dXNv8A8fHl13vwp+KFh480uP8AeeVqMcf+kRVlXp/8vCT0WioqK8wRLRRRQZk1Q0UUCCvJPGX7QWm+F9QubCPTbu5uY/8ApnXsNZlzoNhfyeZPaQXP/XSOtadSmB4VbfH2717/AJe7DQ4/+mv7yStK2+JfhOKTzL/Vr/XLn/rnJ5det/8ACG6F/wBAm0/8B6sW2g6ba/6iwgi/65x10+0pgebRfGTzf3ek+FtWuf8Ann/o/lx1dtvG/jO//wBR4Pktv+vm4r0nyo4v9XHRWftAOHtrrx3dSfvLCwsf+2nmV0ek2upRfvL+7jl/6Zxx1q1wXxa+KFp8PtDk/wCWt7cfu4446Kf7w2PNv2g/Ft34j1S28H6T+9kkk/0ivX/h34Sg8G+F7Kwgj8qTy/3n/XSvMfgd4Dnv7y58Wat+9ubz/j382vcf+WVdM/8An2Uc54t8eaN4Nkto9Wnji+0Sfu61tI8R6Zr0fmWF3b3Mf/TKSvF/jZ8G9S8W6xZXemzyS+Z+7kil/wBXHXYfCH4c6l8OdLubC7u7e5jk/eRyxVn+75CT0mud+IevR+HPB+o3fmf6uOt2vD/jr4j/ALe1zSfCdhJ5slxJ/pEdFOn7SoWc54WupPCXwn1rXZ/3VzqH+rr65/4Ja+DoNP8ABfiXxDJB/pl5cxxpJ/0zxXyx8TfI1nVPDHw9sJI/tNxJHb/9/K/V34S/DHSvhH4E0vw1pSKLazj+eTHMj93NejX0FXO3oooriOI+T/2+vgla+PPhhc67a2r/ANs6eOJYuvl1+cfgDVI/Efhe98F38flXsf7yz83/AJ6V+3+padBq9hPZXSebbzp5bx+or8gP2yvgbffA74n/ANp6Ykkem3EnmW8tdNCodNOZe+A3i2SWzuPDWpf6NqOnyf8AfyOovEmjeKNB+JEmtWmm/wBr6dJH+7j/AOedcHc3U+s6Xp3jfRf+QtZ/8hC2jr3n4eePLDx54fju4P8Aj5j/ANZF/wA86zqfuzQ4v4efDnUv+Eo1HxDq0H2GS8/5do66eP4fR+F47270aT/ibXH/AC83v7yun1/XrTw5pcl/dyeVbR15B4t+MmtXXhu5u9N0Kf8As2T/AJfqy/eVAPSfC3iODxHHc6bdzx317b/8fHl/6uvHPiH8L9W+H2sSeJfC/mfZv9ZJbRf8s6sfDPxvpug+H4/7N8zU9evP9ZFXttjrMcunx/2lJb21zJ/rI/Mo+ADj/hn8adJ8ZW8cF3JHY6tH/rIpP+WlenebHXhXxI+AVpr1xJq2hT/ZtR/1nlxf6uSuU8JfEbxR8L9Y+yeLLSeWyk/d+bLWVSh7T+GSfUHm0lchoHxV8NeI4/MtNWg8z/nlL+7rrI7qOWP93J5tc3szIsUVFRWQiWiiigAooo82mMKKwfEHjfRfC9vJJf38cX/TLzK8X8U/HPVvGUkmk+DLCeWST/l5rpp0/aGp3vxW+Mlh8PrfyIPLudRk/wBXFXmPgDwHqXxQ1j/hKPFkkn2b/WR20laPgX4I/YNQtvEPjC/jubmT955dz/z0ra+PVh4kl8P23/CPfvNJ/wCXj7N/rK7af7so9KuYrC/0OTTdNv47WTy/Lj+zSf6uvAZNe8Z/DnXLmw1PxD9m/wCfeW5j8y2uK1vh58L9B17Q7a/0XXbu21qOP95+8/1cn/XOtX7fH4juJPBHjuD/AE3/AJc76L/lpWvwDI/BPx91rWfM+1+Hri5to/3clzYx17HoGsx6zp8d3HHJF5n/ACylj8uSuD+FXg3WvAdxe6TP5dzpP+st7n/lpXosksdrbySSSeVFXFU5P+XYjK8beKLTwl4fub+7kjijjj/d18++EpY7WPVviFr37qSTzPsdWPGWs3fxk8eW2mWEckWg6fJ/pElcx4/1S78b+KLLwfoX73SbeTy44oo67aEPZgeq/sVfBTXPj18Yj41uZPK0jRriO5kuZf8AlpJ/yzjr9eUFeM/sm/ByD4MfB7SdJ2Y1C5QXN4fWQ17OTWdSftGc1Sdx1FFFZGYVwvxM+DnhT4u6X9g8T6THqMWzYkm4pIn0ruqKAPyD/aR+At3+x/8AEOyu9Jnk1LwRrfmBBc8+X/z0jkrgLm6n+HOqReLPC8kdz4cvP9ZH/wA86/YP4rfCrRvjH4E1HwxrsMcttdx4STYCYJOzp71+TvxY+Fniv9knxnc6HrEH9seE7z95b3Pl/u7iP/45XTCftNzpp1Dvvt+k/GnwPJAknlfaI/3n7z95HJXD6b4N8dxafJ4W8yP+yf8An+/6Z1zkWg3/AIS/4qjwRd/btOk/eSWX/POvW/AHxa0nxvbxweZ9m1GOP95bS1n/AA/4ZocXLYWnw5ktvD3hqCO51q4/1lzJ/wAs6j8W/DTTdL8L3N/rWrXEurSf6uTzP+WlSeNvC/ijwv48/wCEo0WCPV7aSPy5I/8AnnWt4S8Jat431T+2vFEflR/8u9l/zzpc4En7Pml+JbXS5J9au5JbKT/j3ilr07W9BsPEdv5F/aR3Mf8A01rB8d+N7D4faHJPJJH5nl/u4v8AnpWD4E+N2m+N9QttNjtLiK9kjrn/AHn8Qk4/xb+zJBdXkk+hX8mmf9M5awf7L+Knw5t/3E8l9ZR/8s/9ZX0Vq8slrpdzOn+sjjrzb4XeN7u68L6tq2tT+bHHcSeX5taU5zqFHF6b+0t4h0uTy9e8PSf9s4/Lrq7H9qDw1df8fcE9tJUcfxkjutPjnv8ARf8Aj4uPs9v/ANNK6bxR4X8GaNocmratotp5cf7yTyo6OSn/AM+yTP8A+Gl/Bf8Az8T/APfuqNz+034Xi/1cdxLJ/wBc6lvvBvw9sPD/APwkMmi2/wBi8vzP9XVa2/4QH/hF/wDhKLDw9Hc20f8ArPKj/eR0ezpgVv8AhpGS/wD3ek+Hri5kqlqUvxY8Zfu4I49DtpK7S9+IOhaN4Lj13TYLeWOT/VxRfu6wfi/8S9W8JaXot/psfl/aJP3kVa2KMnw/+zn5tx5/iXWp9Tk/55V2GgeI/B+ja5c6FpMdvY6tH+78vy/L8ysHUr+/+I3h/TvFHhq7+zatZ/6yx8yvOfEF1pPjLxRp2peZJpGtXH+j3H/LOSO4/wCelaez5wPStS8/4yeB9W02SSTTNas5JI/KirzHwJ8UPEPw5s/Iv7uPU7KO4+zyabJ/rI6u+DfGWteDfjBJaeIY/s32z/R5JYv9XJ/zzkr0HVvhVHa/FCy8QwWkdzZXEn+kRf8APP8A6aUfu6YGdbWuk+MtQk8Q+BL/APsjxH/rJLGX/lp/2zo0Twv4o8b+OLbVvEtp/Zken/6vy/8AlpXqUfgPQotYj1aOwjivY/8AlpFW1c3UFrH5k8nlRx1ze0HzknmxxR14F8VfihP4t1D/AIRPw1HJL5knl3FzFR4/+KGpeN9Qk8PeF/8Aj2/1dxc1zlt5mgyR+D/BcEmueK9Q/dyS20fmVrTp/wDPwRWvb+TwlHZeCPCcklzr2oSeXcSR/wDLT/pnX3P+yr+wM3w4Nl4k8X38d3r3mJcfYoo/3UZHauY/Y2/YO1/wT4usvG/j5Y7bUbST7RbWYk8yTzP+mhr9Aun1rSpU7GdSp2FpaKK5jmCiiigAooooAK4b4s/CfQvjP4PufD+vQebbSDKSfxxv613NFAH5Q/HH9kbxr+yzFc+KfDN//wAJN4Tj5nj8v95APWSPvXiOk2GhfEGSS/0mf+w/Ef8ArPs3mfu6/brWdHs/EOl3Gm30EdzZ3SeVLFJ0dK/P39pb/gnXMt5L4h+GKeUn+slsDJyP+uddNOodNOofO2m/GnWvAd5HpPjCwkl8v/l5ir2Tw34t0nxRZ/a9Nu47mKvmO517xL8PpJNM8YaLJfW3meX/AKbHUnh+LTb+4ku/B+uyaHqP/PlfUVKftCj6L8deA7Dx5o8lpdx/vP8AlnJ/zzrnPBPwM0nwbeW1/Bd3f22P/lrXIWPxp8Q+EpPsnijRfNj/AOfm2r0Xw38WvDXiPy44NSjik/55yfu64qlOpTA2vGV/HYeG9Rkkk8r93JXzp8Lorvx5b/2FH5kWnW9x9ouJfM/1lfTF7a2GvWckE/l3NtJ/rKzvC/gjTfBsckemweXHJ+8rSnP2cAPKPG2jWF18TPDGhRx+VbWf7ytr9oPWU/4Qe2jtJI5ftFxHHXT33w0guvFlzrsk8n2mS38vyq81tvgZrv8AbFtBf6lHLotvcfaPKrX2lMos/F+6g0v4T6Lps8nlfaPLjrF+A2s6Tpeuaj4e+1/btOvI/Mj8yvSvG3w5k8W+INBkk8uXTrP/AFkVVvEnwbtLrXNJ1bRY7fTLmzk/eeXH/rKPaUyTyjxb4Du/C/xI06wjkk/sG8vI5I4/+Wdd7+0hFPa+F9JktI/9Xefu673xl4Ig8Zf2dJJP5UlnceZHJW1rfhyw8R6f9kv4PtMdZe3F7Q8F8LaX4z+H1x/wkMkcdzp15/x8W1tXT/Ej4NwePI7bXdF/0bUpP3n/AF0r2C2igtbPyI4/3UdVrnWbDS4/393HbR/9NZKPbjOYk+HNh4j0PSY9dgjl1Gzjj/eRV2kUUdrHHH/yzjrzXxJ8ePD2jebHYSf2ne/887aOuHvte8d/EG38/wAyPw1p3/PWWT/lnR7OpUKPSvGPxf0XwbJ5Hmfab3/n2jrznW5dd+IP+l67dx+HtB/55eZ+8krnba68PeEriX+ybC78X6/H/wAvPl+ZHXvfw5/YO+IPx7tLbxH431lPCOnXEYkt9N8rzLjy/wDc/wCWddPs6dMf8M+f7nXp/Ed5beEPh7pskv2iT7P5sUf7ySv0I/Yp/Y1uPgE194g8RyQ3viO/jCJj5/sg9Aa739nv9kDwp8A3e7tsalqx+5eTJgxj2r3wms5zuc053HUtJS1kZBRRRQAUUUUAFFFFABRRVe4laO2eSPG4f36ALFJTYvmjXPJp9AHH+MfhT4R8fabcWOvaDY6hbS/6xZYhXxJ8XP8Agldp97JLf+AfEMljJ/rPsOojMf8A38r9C6KOewH4teLfhf8AGP4GSSabruhSanp0f/LXy/tEckdcFfaz4T1mT/idaLd+Hr3/AJ621fu3NbpcR7XjWQejiuL8dfBLwP8AEiwNr4j8MabqkOOstuPM/wC++tdPtzXnPx28N2GpWvmf8In4zjuv+Wn2a5krsLb4l/ELRrP/AE/w9Hqfl/8ALSKv0FP/AAT8+Cg1P7anhd4n/wCeUd3II/yzXC/HH9h/Q9N8G6jrHgDVbvwtqdpAZPIe4kktnx6jrR+7qGntD5Bsv2h/K/5CXhq7tv8AtnWtbftD+F7qP95JcW3/AF1jryC/+JvjDw3qMen3txY3+/q3lGm618VrvQ9Q+yX+g6NdSZ8zzY4iP50/q8DXkPZZP2h/B/8Az9yf9+6rf8NI+E/M8vzLjyv+evl14wvxjsZ/v+E9MP8A2zpLn4y2cUUaQeFNMiH/AFzo+rwDkPYJP2ltClk8u0sLu5/65R1Wl+OetapH/wASnwvdy/8AXWrVl8PPH9/4Pi8S2D+FrKDyPP8AKEcnmZ+vl4qh8CPCPjf9onxKNEg8S2uiIj/6RIISfl9I8dPxo+r0xFPUte+IXiO3kjnktPD1t/z0l/1lcNrfhzRYpPteteMLjU5P+WkVtX3Fr3/BMQ63bIZ/iTqV1dDtcQgx/oa7L4T/APBN34f/AA+1WLVNYnm8VSIu4W98g8vf60uenAjngfn74b1SS/uLKx8EeDLi+1a4/dxy+X5nmV694c/Yp+NXxK8X6MfGFpJofhue4j+2eVcR+ZHH/wBc6/UjTfD+kaBGsWn6ba2KR/dFrbomPyFbGBR7dmXOcT8P/hD4R+F2hwaV4d0S1sbaOLy9/lgyv/vyYya7alormMgpKWigAooooAKKKKACiiigD//Z';
 const STAMP_DATA = 'data:image/jpeg;base64,' + STAMP_B64;
 
-// ---------- Product catalogue (from the Vedamantra price list) ----------
+// ---------- Product catalogue (matches the Vedamantra shopping website, Dec 2026: every size and every offer) ----------
+// shop = the exact wording the shopping website puts in its WhatsApp order message (used for exact matching)
+// was  = older name of the product, so HSN codes you saved earlier are still found
 // inv  = wording printed on the bill (taken from your old invoice where it had one)
 // hsn  = leave '' for now; fill in here once you have the codes, e.g. hsn:'3004'
 const CATALOG = [
-  {cat:'Hair care', name:'Kesha Raksha Kera Tailam', wt:'200ml', mrp:495, hsn:''},
-  {cat:'Hair care', name:'Kesha Raksha Keshyamruta Tailam', wt:'200ml', mrp:1800, hsn:''},
-  {cat:'Hair care', name:'Kesha Raksha Herbal Shampoo', wt:'200ml', mrp:475, hsn:''},
-  {cat:'Hair care', name:'Kesha Raksha Organic Henna', wt:'100gms', mrp:395, hsn:''},
-  {cat:'Hair care', name:'Kesha Raksha Vanrya Henna', wt:'100gms', mrp:400, hsn:''},
-  {cat:'Wellness', name:'Medha', wt:'250gms', mrp:750, hsn:''},
-  {cat:'Wellness', name:'Medha', wt:'500gms', mrp:1500, hsn:''},
-  {cat:'Wellness', name:'Swasthya', wt:'500gms', mrp:1800, hsn:''},
-  {cat:'Wellness', name:'Swasthya', wt:'1kg', mrp:3200, hsn:''},
-  {cat:'Skin care', name:'Kumkumadi Day Cream', wt:'30gms', mrp:750, hsn:''},
-  {cat:'Skin care', name:'Kumkumadi Night Cream', wt:'30gms', mrp:1350, hsn:''},
-  {cat:'Skin care', name:'Face Pack', wt:'25gms', mrp:285, hsn:''},
-  {cat:'Skin care', name:'Face Scrub', wt:'50gms', mrp:405, hsn:''},
-  {cat:'Skin care', name:'Aloe Manjista Gel', wt:'50gms', mrp:375, hsn:''},
-  {cat:'Skin care', name:'Kanaka Tailam', wt:'30ml', mrp:885, hsn:''},
-  {cat:'Skin care', name:'Kumkumadi Tailam', wt:'30ml', mrp:1295, hsn:''},
-  {cat:'Skin care', name:'Rose Water', wt:'200ml', mrp:650, hsn:''},
-  {cat:'Body care', name:'Vedic Body Butter Moisturising Cream', inv:'BODY BUTTER', wt:'200ml', mrp:650, hsn:''},
-  {cat:'Body care', name:'Vedic Ubtan Bathing Powder', inv:'UBTAN POWDER', wt:'100gms', mrp:250, hsn:''},
-  {cat:'Body care', name:'Shea Butter Lip Butter', inv:'SHEA BUTTER', wt:'15gms', mrp:250, hsn:''},
-  {cat:'Body care', name:'Foot Butter', wt:'50gms', mrp:495, hsn:''},
-  {cat:'Pain relief', name:'Insta Pain Off Oil', wt:'200ml', mrp:595, hsn:''},
-  {cat:'Pain relief', name:'Insta Pain Off Balm', wt:'50gms', mrp:315, hsn:''},
-  {cat:'Pain relief', name:'Insta Pain Off Balm', wt:'10gms', mrp:70, hsn:''},
-  {cat:'Soaps & combo kits', name:'Sunnipindi Soap', wt:'100gms', mrp:125, hsn:''},
-  {cat:'Soaps & combo kits', name:'Saffron Papaya Soap', inv:'SAFFRON PAPAYA SOAPS', wt:'100gms', mrp:125, hsn:''},
-  {cat:'Soaps & combo kits', name:'Luxury Vedic Ubtan Soap', wt:'100gms', mrp:200, hsn:''},
-  {cat:'Soaps & combo kits', name:'Luxury Vedic Madhuksheera Soap', wt:'100gms', mrp:205, hsn:''},
-  {cat:'Soaps & combo kits', name:'Luxury Vedic Kumkumadi Soap', inv:'KUMKUMADI SOAPS', wt:'100gms', mrp:200, hsn:''},
-  {cat:'Soaps & combo kits', name:'Saffron Charcoal Soap', inv:'SAFFRON CHARCOAL SOAPS', wt:'100gms', mrp:195, hsn:''},
-  {cat:'Soaps & combo kits', name:'VM Soap Combo Kit — 3 Soaps + 1 shampoo', inv:'VM SOAP COMBO + 1 SHAMPOO', wt:'300gms', mrp:480, hsn:''},
-  {cat:'Soaps & combo kits', name:'VM Soap Combo Kit — 3 Soaps + 2 soaps', inv:'VM SOAPS COMBO KIT', wt:'500gms', mrp:300, hsn:''}
+  {cat:"Year end sale 2026", name:"Almond & Coconut Milk Soap (Buy 1 Get 1 Free)", inv:"ALMOND & COCONUT MILK SOAP \u2013 BUY 1 GET 1 FREE", wt:"200gms", mrp:100, hsn:'', shop:"Almond & Coconut Milk Soap \u2014 Buy 1 Get 1 Free (2 \u00d7 100gms)"},
+  {cat:"Year end sale 2026", name:"Rose Soap (Buy 1 Get 1 Free)", inv:"ROSE SOAP \u2013 BUY 1 GET 1 FREE", wt:"200gms", mrp:100, hsn:'', shop:"Rose Soap \u2014 Buy 1 Get 1 Free (2 \u00d7 100gms)"},
+  {cat:"Year end sale 2026", name:"Lavender Soap (Buy 1 Get 1 Free)", inv:"LAVENDER SOAP \u2013 BUY 1 GET 1 FREE", wt:"200gms", mrp:100, hsn:'', shop:"Lavender Soap \u2014 Buy 1 Get 1 Free (2 \u00d7 100gms)"},
+  {cat:"Year end sale 2026", name:"Krishna Tulasi Soap (Buy 1 Get 1 Free)", inv:"KRISHNA TULASI SOAP \u2013 BUY 1 GET 1 FREE", wt:"200gms", mrp:100, hsn:'', shop:"Krishna Tulasi Soap \u2014 Buy 1 Get 1 Free (2 \u00d7 100gms)"},
+  {cat:"Year end sale 2026", name:"Saffron Sandal Soap (Buy 1 Get 1 Free)", inv:"SAFFRON SANDAL SOAP \u2013 BUY 1 GET 1 FREE", wt:"200gms", mrp:100, hsn:'', shop:"Saffron Sandal Soap \u2014 Buy 1 Get 1 Free (2 \u00d7 100gms)"},
+  {cat:"Year end sale 2026", name:"VM Soap Combo Kit (3 soaps + 1 shampoo)", inv:"VM SOAP COMBO + 1 SHAMPOO", wt:"300gms", mrp:480, hsn:'', shop:"VM Soap Combo Kit (3 soaps + 1 shampoo)", was:"VM Soap Combo Kit \u2014 3 Soaps + 1 shampoo"},
+  {cat:"Year end sale 2026", name:"VM Soap Combo Kit (3 soaps + 2 soaps)", inv:"VM SOAPS COMBO KIT", wt:"500gms", mrp:300, hsn:'', shop:"VM Soap Combo Kit (3 soaps + 2 soaps)", was:"VM Soap Combo Kit \u2014 3 Soaps + 2 soaps"},
+  {cat:"Year end sale 2026", name:"Double Bonanza-1 (Buy 1, Get 1 Free)", inv:"DOUBLE BONANZA-1 \u2013 BUY 1 GET 1 FREE", wt:"400ml", mrp:475, hsn:'', shop:"Double Bonanza-1 (Buy 1, Get 1 Free) \u2014 2 \u00d7 200ml"},
+  {cat:"Year end sale 2026", name:"Double Bonanza-2 (Buy 1, Get 1 Free)", inv:"DOUBLE BONANZA-2 \u2013 BUY 1 GET 1 FREE", wt:"200ml", mrp:250, hsn:'', shop:"Double Bonanza-2 (Buy 1, Get 1 Free) \u2014 2 \u00d7 100ml"},
+  {cat:"Hair care", name:"Kesha Raksha Kera Tailam", wt:"200ml", mrp:495, hsn:'', shop:"Kesha Raksha Kera Tailam (200ml)"},
+  {cat:"Hair care", name:"Kesha Raksha Keshyamrutha Tailam", wt:"200ml", mrp:1800, hsn:'', shop:"Kesha Raksha Keshyamrutha Tailam (200ml)", was:"Kesha Raksha Keshyamruta Tailam"},
+  {cat:"Hair care", name:"Kesha Raksha Herbal Shampoo", wt:"50ml", mrp:140, hsn:'', shop:"Kesha Raksha Herbal Shampoo (50ml)"},
+  {cat:"Hair care", name:"Kesha Raksha Herbal Shampoo", wt:"100ml", mrp:250, hsn:'', shop:"Kesha Raksha Herbal Shampoo (100ml)"},
+  {cat:"Hair care", name:"Kesha Raksha Herbal Shampoo", wt:"200ml", mrp:475, hsn:'', shop:"Kesha Raksha Herbal Shampoo (200ml)"},
+  {cat:"Hair care", name:"Kesha Raksha Organic Henna", wt:"100gms", mrp:395, hsn:'', shop:"Kesha Raksha Organic Henna (100gms)"},
+  {cat:"Hair care", name:"Kesha Raksha Varnya Henna", wt:"100gms", mrp:400, hsn:'', shop:"Kesha Raksha Varnya Henna (100gms)", was:"Kesha Raksha Vanrya Henna"},
+  {cat:"Skin care", name:"Kumkumadi Day Cream", wt:"30gms", mrp:750, hsn:'', shop:"Kumkumadi Day Cream (30gms)"},
+  {cat:"Skin care", name:"Kumkumadi Night Cream", wt:"30gms", mrp:1350, hsn:'', shop:"Kumkumadi Night Cream (30gms)"},
+  {cat:"Skin care", name:"Kumkumadi Facial Cream", wt:"50gms", mrp:2599, hsn:'', shop:"Kumkumadi Facial Cream (50gms)"},
+  {cat:"Skin care", name:"Face Pack", wt:"15gms", mrp:120, hsn:'', shop:"Face Pack (15gms)"},
+  {cat:"Skin care", name:"Face Pack", wt:"25gms", mrp:285, hsn:'', shop:"Face Pack (25gms)"},
+  {cat:"Skin care", name:"Face Scrub", wt:"25gms", mrp:205, hsn:'', shop:"Face Scrub (25gms)"},
+  {cat:"Skin care", name:"Face Scrub", wt:"50gms", mrp:405, hsn:'', shop:"Face Scrub (50gms)"},
+  {cat:"Skin care", name:"Aloe Manjista Gel", wt:"25gms", mrp:190, hsn:'', shop:"Aloe Manjista Gel (25gms)"},
+  {cat:"Skin care", name:"Aloe Manjista Gel", wt:"50gms", mrp:375, hsn:'', shop:"Aloe Manjista Gel (50gms)"},
+  {cat:"Skin care", name:"Kanaka Tailam", wt:"10ml", mrp:355, hsn:'', shop:"Kanaka Tailam (10ml)"},
+  {cat:"Skin care", name:"Kanaka Tailam", wt:"30ml", mrp:885, hsn:'', shop:"Kanaka Tailam (30ml)"},
+  {cat:"Skin care", name:"Kumkumadi Tailam", wt:"10ml", mrp:575, hsn:'', shop:"Kumkumadi Tailam (10ml)"},
+  {cat:"Skin care", name:"Kumkumadi Tailam", wt:"30ml", mrp:1295, hsn:'', shop:"Kumkumadi Tailam (30ml)"},
+  {cat:"Skin care", name:"Rose Water", wt:"50ml", mrp:175, hsn:'', shop:"Rose Water (50ml)"},
+  {cat:"Skin care", name:"Rose Water", wt:"200ml", mrp:650, hsn:'', shop:"Rose Water (200ml)"},
+  {cat:"Body care", name:"Vedic Body Butter \u2014 Moisturising Cream", inv:"BODY BUTTER", wt:"200ml", mrp:650, hsn:'', shop:"Vedic Body Butter \u2014 Moisturising Cream (200ml)", was:"Vedic Body Butter Moisturising Cream"},
+  {cat:"Body care", name:"Vedic Ubtan \u2014 Bathing Powder", inv:"UBTAN POWDER", wt:"100gms", mrp:250, hsn:'', shop:"Vedic Ubtan \u2014 Bathing Powder (100gms)", was:"Vedic Ubtan Bathing Powder"},
+  {cat:"Body care", name:"Vedic Ubtan \u2014 Bathing Powder", inv:"UBTAN POWDER", wt:"250gms", mrp:550, hsn:'', shop:"Vedic Ubtan \u2014 Bathing Powder (250gms)", was:"Vedic Ubtan Bathing Powder"},
+  {cat:"Body care", name:"Vedic Ubtan \u2014 Bathing Powder", inv:"UBTAN POWDER", wt:"500gms", mrp:1000, hsn:'', shop:"Vedic Ubtan \u2014 Bathing Powder (500gms)", was:"Vedic Ubtan Bathing Powder"},
+  {cat:"Body care", name:"Vedic Ubtan \u2014 Bathing Powder", inv:"UBTAN POWDER", wt:"1kg", mrp:1850, hsn:'', shop:"Vedic Ubtan \u2014 Bathing Powder (1kg)", was:"Vedic Ubtan Bathing Powder"},
+  {cat:"Body care", name:"Shea Butter \u2014 Lip Butter", inv:"SHEA BUTTER", wt:"15gms", mrp:250, hsn:'', shop:"Shea Butter \u2014 Lip Butter (15gms)", was:"Shea Butter Lip Butter"},
+  {cat:"Body care", name:"Strawberry Lip Butter", wt:"15gms", mrp:250, hsn:'', shop:"Strawberry Lip Butter (15gms)"},
+  {cat:"Body care", name:"Carrot Lip Butter", wt:"15gms", mrp:250, hsn:'', shop:"Carrot Lip Butter (15gms)"},
+  {cat:"Body care", name:"Foot Butter", wt:"50gms", mrp:495, hsn:'', shop:"Foot Butter (50gms)"},
+  {cat:"Soaps", name:"Sunnipindi Soap", wt:"20gms", mrp:30, hsn:'', shop:"Sunnipindi Soap (20gms)"},
+  {cat:"Soaps", name:"Sunnipindi Soap", wt:"100gms", mrp:125, hsn:'', shop:"Sunnipindi Soap (100gms)"},
+  {cat:"Soaps", name:"Saffron Papaya Soap", inv:"SAFFRON PAPAYA SOAPS", wt:"20gms", mrp:30, hsn:'', shop:"Saffron Papaya Soap (20gms)"},
+  {cat:"Soaps", name:"Saffron Papaya Soap", inv:"SAFFRON PAPAYA SOAPS", wt:"100gms", mrp:125, hsn:'', shop:"Saffron Papaya Soap (100gms)"},
+  {cat:"Soaps", name:"Luxury Vedic Ubtan Soap", wt:"20gms", mrp:30, hsn:'', shop:"Luxury Vedic Ubtan Soap (20gms)"},
+  {cat:"Soaps", name:"Luxury Vedic Ubtan Soap", wt:"100gms", mrp:200, hsn:'', shop:"Luxury Vedic Ubtan Soap (100gms)"},
+  {cat:"Soaps", name:"Luxury Vedic Madhuksheera Soap", wt:"20gms", mrp:30, hsn:'', shop:"Luxury Vedic Madhuksheera Soap (20gms)"},
+  {cat:"Soaps", name:"Luxury Vedic Madhuksheera Soap", wt:"100gms", mrp:205, hsn:'', shop:"Luxury Vedic Madhuksheera Soap (100gms)"},
+  {cat:"Soaps", name:"Luxury Vedic Kumkumadi Soap", inv:"KUMKUMADI SOAPS", wt:"20gms", mrp:30, hsn:'', shop:"Luxury Vedic Kumkumadi Soap (20gms)"},
+  {cat:"Soaps", name:"Luxury Vedic Kumkumadi Soap", inv:"KUMKUMADI SOAPS", wt:"100gms", mrp:200, hsn:'', shop:"Luxury Vedic Kumkumadi Soap (100gms)"},
+  {cat:"Soaps", name:"Saffron Charcoal Soap", inv:"SAFFRON CHARCOAL SOAPS", wt:"100gms", mrp:195, hsn:'', shop:"Saffron Charcoal Soap (100gms)"},
+  {cat:"Soaps", name:"Milk & Honey Soap", wt:"100gms", mrp:125, hsn:'', shop:"Milk & Honey Soap (100gms)"},
+  {cat:"Wellness", name:"Medha", wt:"250gms", mrp:750, hsn:'', shop:"Medha (250gms)"},
+  {cat:"Wellness", name:"Medha", wt:"500gms", mrp:1500, hsn:'', shop:"Medha (500gms)"},
+  {cat:"Wellness", name:"Medha - \u2018D\u2019", wt:"250gms", mrp:900, hsn:'', shop:"Medha - \u2018D\u2019 (250gms)"},
+  {cat:"Wellness", name:"Medha - \u2018D\u2019", wt:"500gms", mrp:1750, hsn:'', shop:"Medha - \u2018D\u2019 (500gms)"},
+  {cat:"Wellness", name:"Swasthya", wt:"250gms", mrp:950, hsn:'', shop:"Swasthya (250gms)"},
+  {cat:"Wellness", name:"Swasthya", wt:"500gms", mrp:1800, hsn:'', shop:"Swasthya (500gms)"},
+  {cat:"Wellness", name:"Swasthya", wt:"1kg", mrp:3200, hsn:'', shop:"Swasthya (1kg)"},
+  {cat:"Wellness", name:"Danta Raksha (Night Dental Ritual)", wt:"100gms", mrp:350, hsn:'', shop:"Danta Raksha (Night Dental Ritual) \u2014 100gms"},
+  {cat:"Wellness", name:"Sukha Swasa Vaporub", wt:"25gms", mrp:125, hsn:'', shop:"Sukha Swasa Vaporub (25gms)"},
+  {cat:"Wellness", name:"Honey (Wild Bee\u2019s)", wt:"100gms", mrp:60, hsn:'', shop:"Honey (Wild Bee\u2019s) (100gms)"},
+  {cat:"Wellness", name:"Honey (Wild Bee\u2019s)", wt:"250gms", mrp:150, hsn:'', shop:"Honey (Wild Bee\u2019s) (250gms)"},
+  {cat:"Wellness", name:"Honey (Wild Bee\u2019s)", wt:"500gms", mrp:260, hsn:'', shop:"Honey (Wild Bee\u2019s) (500gms)"},
+  {cat:"Wellness", name:"Honey (Wild Bee\u2019s)", wt:"1kg", mrp:500, hsn:'', shop:"Honey (Wild Bee\u2019s) (1kg)"},
+  {cat:"Wellness", name:"Saffron", wt:"1gm", mrp:350, hsn:'', shop:"Saffron (1gm)"},
+  {cat:"Pain relief", name:"Insta Pain Off Oil", wt:"50ml", mrp:195, hsn:'', shop:"Insta Pain Off Oil (50ml)"},
+  {cat:"Pain relief", name:"Insta Pain Off Oil", wt:"200ml", mrp:595, hsn:'', shop:"Insta Pain Off Oil (200ml)"},
+  {cat:"Pain relief", name:"Insta Pain Off Balm", wt:"10gms", mrp:70, hsn:'', shop:"Insta Pain Off Balm (10gms)"},
+  {cat:"Pain relief", name:"Insta Pain Off Balm", wt:"50gms", mrp:315, hsn:'', shop:"Insta Pain Off Balm (50gms)"}
 ];
 
 const STATE_CODES = {'Jammu and Kashmir':'01','Himachal Pradesh':'02','Punjab':'03','Chandigarh':'04','Uttarakhand':'05','Haryana':'06','Delhi':'07','Rajasthan':'08','Uttar Pradesh':'09','Bihar':'10','Sikkim':'11','Arunachal Pradesh':'12','Nagaland':'13','Manipur':'14','Mizoram':'15','Tripura':'16','Meghalaya':'17','Assam':'18','West Bengal':'19','Jharkhand':'20','Odisha':'21','Chhattisgarh':'22','Madhya Pradesh':'23','Gujarat':'24','Dadra and Nagar Haveli and Daman and Diu':'26','Maharashtra':'27','Karnataka':'29','Goa':'30','Lakshadweep':'31','Kerala':'32','Tamil Nadu':'33','Puducherry':'34','Andaman and Nicobar Islands':'35','Telangana':'36','Andhra Pradesh':'37','Ladakh':'38'};
@@ -302,6 +344,9 @@ const STATES = Object.keys(STATE_CODES).sort((a,b)=>a.localeCompare(b));
 
 // ---------- Text helpers ----------
 const norm = s => String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'');
+// exact lookup: the shop's own order wording -> catalogue position
+const EXACT = new Map();
+CATALOG.forEach((p,i)=>{ EXACT.set(norm(p.shop||(p.name+' ('+p.wt+')')),i); });
 function lev(a,b){
   const m=a.length,n=b.length; if(!m) return n; if(!n) return m;
   let prev=Array.from({length:n+1},(_,j)=>j);
@@ -385,6 +430,9 @@ function parseOrder(text){
     }
     if(qty===null){ const lm=s.match(/^(\d+)\s*[×xX]\s+/); if(lm){ qty=parseInt(lm[1],10); s=s.slice(lm[0].length); } }
     if(qty!==null && s.trim()){
+      // order made on the shopping website: its wording is known exactly
+      const ex=EXACT.get(norm(s));
+      if(ex!==undefined){ out.items.push({rawName:s.trim(),size:'',qty,msgAmount,idx:ex,flag:''}); inAddress=false; continue; }
       // brackets that hold a size, like (200ml), are the size; other brackets stay part of the name
       let size='';
       s=s.replace(/\(([^)]*)\)/g,(all,inner)=>{
@@ -594,6 +642,144 @@ function buildDocx(d){
     }]
   });
 }
+
+// ---------- Same invoice as a Word 97-2007 compatible file (RTF inside a .doc), opens in every Word and needs no internet ----------
+function buildRtf(d){
+  const n=d.lines.length;
+  const dense=n>26;
+  const tier = n<=14 ? {sz:17,pad:22} : n<=20 ? {sz:15,pad:14} : n<=26 ? {sz:14,pad:9} : n<=34 ? {sz:14,pad:5} : {sz:12,pad:2};
+  const PADB=dense?12:30, TPAD=dense?18:40;
+  const CENTER='qc', RIGHT='qr', LEFT='ql';
+  const VerticalAlign={TOP:'t',CENTER:'c'};
+  const W=[620,860,1040,2870,1350,1260,810,730,1360];
+  const sumW=(start,n)=>W.slice(start,start+n).reduce((a,b)=>a+b,0);
+  const up=s=>String(s||'').toUpperCase();
+  const esc=t=>String(t).replace(/\r?\n/g,' ').replace(/[\\{}]/g,m=>'\\'+m).replace(/[^\x00-\x7f]/g,ch=>{const c=ch.charCodeAt(0);return '\\u'+(c>32767?c-65536:c)+'?';});
+  const tr=(t,o={})=>'{\\f0\\fs'+(o.raw?o.size:((o.size||17)-(dense?2:0)))+(o.bold?'\\b':'')+(o.italics?'\\i':'')+' '+esc(t)+'}';
+  const para=(runs,o)=>'\\pard\\intbl\\plain\\'+(o.align||LEFT)+'\\sb'+(o.before||0)+'\\sa'+(o.after||0)+(o.line?'\\sl-'+o.line+'\\slmult0':'')+runs;
+  const P=(t,o={})=>para(tr(t,o),o);
+  const kn=(label,value,o={})=>para(tr(label,o)+tr(value,{...o,bold:!!o.boldValue}),o);
+  const fills={}; const fillIdx=f=>{ if(!fills[f]) fills[f]=Object.keys(fills).length+1; return fills[f]; };
+  const C=(start,span,paras,o={})=>{
+    const py=o.padY==null?PADB:o.padY;
+    let def='';
+    def+=o.noTop?'\\clbrdrt\\brdrnil':'\\clbrdrt\\brdrs\\brdrw10';
+    def+='\\clbrdrl\\brdrs\\brdrw10';
+    def+=o.noBottom?'\\clbrdrb\\brdrnil':'\\clbrdrb\\brdrs\\brdrw10';
+    def+='\\clbrdrr\\brdrs\\brdrw10';
+    def+=o.v===VerticalAlign.CENTER?'\\clvertalc':'\\clvertalt';
+    if(o.fill) def+='\\clcbpat'+fillIdx(o.fill);
+    def+='\\clpadl80\\clpadfl3\\clpadr80\\clpadfr3\\clpadt'+py+'\\clpadft3\\clpadb'+py+'\\clpadfb3';
+    def+='\\cellx'+sumW(0,start+span);
+    const list=Array.isArray(paras)?paras:[paras];
+    return {def, body:list.join('\\par\n')+'\\cell\n'};
+  };
+  const row=cells=>'\\trowd\\trgaph80\\trleft0\\trkeep\n'+cells.map(c=>c.def).join('\n')+'\n'+cells.map(c=>c.body).join('')+'\\row\n';
+  const dash=p=>p?fmtINR(p):'-';
+
+  const party=(title,p)=>[
+    P(title,{bold:true}),
+    P(up(p.name),{bold:true,before:30}),
+    P(up(p.address)+(p.phone?(p.address?', ':'')+'PH : '+p.phone:''),{bold:true,before:30}),
+    kn('GSTIN : ',p.gstin,{before:30}),
+    kn('State Code: ',p.stateCode,{before:30}),
+    kn('State: ',up(p.state),{before:30})
+  ];
+
+  const t=d.totals;
+  const rows=[];
+
+  // header
+  rows.push(row([
+    C(0,6,[P('TAX INVOICE',{bold:true,align:CENTER,size:20}),P(COMPANY.name,{bold:true,align:CENTER,size:30,before:40}),P(COMPANY.address,{bold:true,align:CENTER,size:18,before:40,after:40})]),
+    C(6,3,[P('Original for Recipient',{align:CENTER,size:20}),P('INVOICE',{align:CENTER,size:20,before:50}),P('(GST Rules 7 & Sec 31)',{align:CENTER,size:20,before:50})])
+  ]));
+  rows.push(row([
+    C(0,4,[kn('Range : ',d.range,{boldValue:true,size:19}),kn('Division : ',d.division,{boldValue:true,size:19,before:30}),kn('Commission rate : ',d.commission,{boldValue:true,size:19,before:30})]),
+    C(4,2,[kn('PAN No: ',COMPANY.pan,{boldValue:true}),kn('GSTIN: ',COMPANY.gstin,{boldValue:true,before:30})]),
+    C(6,3,[kn('Invoice No: ',d.invNo,{boldValue:true,bold:true}),kn('Date : ',d.date,{boldValue:true,bold:true,before:30}),kn('D.C. No : ','',{before:30})])
+  ]));
+  rows.push(row([C(0,9,P('Invoice for removal of Goods from a factory with payment of GST for Home Consumption',{bold:true,align:CENTER,size:19}))]));
+  rows.push(row([
+    C(0,5,[kn('Date & Time of Invoice : ',d.date+'      Time: ',{boldValue:true}),kn('Date & Time of Removal : ',d.date+'      Time: ',{boldValue:true,before:30})]),
+    C(5,4,[kn('Property ID No: ',d.propertyId),kn('Tax is payable on reverse charge (Yes/No) : ',d.reverse,{before:30})])
+  ]));
+  rows.push(row([
+    C(0,5,party('Consignee / Billed to:',d.billed)),
+    C(5,4,party('Shipped to:',d.shipped))
+  ]));
+  rows.push(row([
+    C(0,5,[kn('PO No: ',d.poNo),kn('Dated: ',d.poDate,{before:30}),kn('Mode of Transport : ',d.mode,{before:30}),kn('Transporter Name: ',d.transporter,{before:30}),kn('GSTIN : ',d.transGstin,{before:30})]),
+    C(5,4,[kn('LR No. : ',d.lrNo),kn('Documents Through : ',d.docsThrough,{before:30}),kn('Transit Insurance No.: ',d.insNo,{before:30}),kn('Payment Terms : ',d.payTerms,{before:30})])
+  ]));
+
+  // items
+  const HF='EDEDED';
+  rows.push(row([
+    C(0,1,P('Sl.No',{bold:true,align:CENTER}),{fill:HF,v:VerticalAlign.CENTER}),
+    C(1,1,P('INDEX',{bold:true,align:CENTER}),{fill:HF,v:VerticalAlign.CENTER}),
+    C(2,1,P('HSN code',{bold:true,align:CENTER}),{fill:HF,v:VerticalAlign.CENTER}),
+    C(3,2,P('Description of Goods',{bold:true,align:CENTER,size:19}),{fill:HF,v:VerticalAlign.CENTER}),
+    C(5,1,P('Qty',{bold:true,align:CENTER}),{fill:HF,v:VerticalAlign.CENTER}),
+    C(6,1,P('UOM',{bold:true,align:CENTER}),{fill:HF,v:VerticalAlign.CENTER}),
+    C(7,1,P('Rate',{bold:true,align:CENTER}),{fill:HF,v:VerticalAlign.CENTER}),
+    C(8,1,P('Net Amount',{bold:true,align:CENTER}),{fill:HF,v:VerticalAlign.CENTER})
+  ]));
+  const rl=Math.round(tier.sz*11.5);
+  const ic=(start,span,txt)=>C(start,span,P(txt,{align:CENTER,size:tier.sz,line:rl,raw:true}),{padY:tier.pad});
+  d.lines.forEach((l,i)=>{
+    rows.push(row([
+      ic(0,1,i+1), ic(1,1,''), ic(2,1,l.hsn||''),
+      ic(3,2,up(l.desc)),
+      ic(5,1,l.qty), ic(6,1,uomFmt(l.wt)),
+      ic(7,1,fmtPlain(l.mrpP)), ic(8,1,fmtPlain(l.net))
+    ]));
+  });
+
+  // totals
+  const lab=(txt,o={})=>C(5,3,P(txt,{bold:true,size:18,...o}),{v:VerticalAlign.CENTER,padY:TPAD});
+  const amt=(txt,o={})=>C(8,1,P(txt,{bold:true,size:18,align:RIGHT,...o}),{v:VerticalAlign.CENTER,padY:TPAD});
+  rows.push(row([C(0,5,P(''),{noBottom:true}),lab('Gross Value'),amt(fmtINR(t.gross))]));
+  rows.push(row([C(0,5,P(''),{noTop:true,noBottom:true}),lab('Less: Discount @ '+t.pct+'%'),amt(fmtINR(t.discount))]));
+  rows.push(row([C(0,5,P(''),{noTop:true}),lab('Assessable Value'),amt(fmtINR(t.assess))]));
+
+  const cg=d.gst==='cgst_sgst', ig=d.gst==='igst';
+  rows.push(row([C(0,5,kn('CGST (in words) : ',cg?amountWords(t.cgst):'-',{bold:true,boldValue:true})),lab('CGST @ 2.5%'),amt(cg?dash(t.cgst):'-')]));
+  rows.push(row([C(0,5,kn('SGST (in words) : ',cg?amountWords(t.sgst):'-',{bold:true,boldValue:true})),lab('SGST @ 2.5%'),amt(cg?dash(t.sgst):'-')]));
+  rows.push(row([C(0,5,P('')),lab('IGST @ 5%'),amt(ig?dash(t.igst):'-')]));
+
+  const via=d.transVia?' (VIA '+up(d.transVia)+')':'';
+  const remarks=t.trans?('TRANSPORT CHARGES :'+via+' : '+amountWords(t.trans)+'.'):'TRANSPORT CHARGES : NIL';
+  rows.push(row([
+    C(0,5,kn('Invoice Value (in words) : ',amountWords(t.total),{bold:true,boldValue:true,size:18}),{fill:'D9D9D9',v:VerticalAlign.CENTER,padY:TPAD}),
+    lab('Transport Charges'),amt(dash(t.trans))
+  ]));
+  rows.push(row([
+    C(0,5,kn('Remarks : ',remarks,{bold:true,boldValue:true,size:17}),{v:VerticalAlign.CENTER,padY:TPAD}),
+    lab('Total Invoice Value',{size:19}),amt(fmtINR(t.total),{size:19})
+  ]));
+
+  // declaration + stamp
+  const sigParas=[P(COMPANY.name,{bold:true,align:CENTER,size:16})];
+  const sm=d.stampData && String(d.stampData).match(/^data:image\/(png|jpe?g);base64,(.+)$/);
+  if(d.stamp && sm && sm[1]!=='png'){
+    const bin=atob(sm[2]); let hex=''; for(let i=0;i<bin.length;i++){ hex+=(bin.charCodeAt(i)+256).toString(16).slice(1); if(i%64===63) hex+='\n'; }
+    const sw=dense?66:92, sh=Math.max(1,Math.round(sw*((d.stampH||1)/(d.stampW||1))));
+    sigParas.push('\\pard\\intbl\\qc\\sb40\\sa0{\\pict\\jpegblip\\picw'+(d.stampW||sw)+'\\pich'+(d.stampH||sh)+'\\picwgoal'+(sw*15)+'\\pichgoal'+(sh*15)+'\n'+hex+'}');
+  } else { sigParas.push(P('',{before:500})); }
+  sigParas.push(P('Authorised Signatory',{align:CENTER,size:16,before:20}));
+  rows.push(row([
+    C(0,6,[P('Declaration:',{size:17}),P(DECLARATION,{size:16,before:30}),P('E.&O.E',{bold:true,align:RIGHT,before:80})]),
+    C(6,3,sigParas)
+  ]));
+
+
+  const colors=Object.keys(fills).map(f=>'\\red'+parseInt(f.slice(0,2),16)+'\\green'+parseInt(f.slice(2,4),16)+'\\blue'+parseInt(f.slice(4,6),16)+';').join('');
+  return '{\\rtf1\\ansi\\ansicpg1252\\uc1\\deff0{\\fonttbl{\\f0\\fswiss\\fcharset0 Arial;}}{\\colortbl;'+colors+'}'+
+    '{\\info{\\title '+esc('Invoice '+d.invNo)+'}{\\author Vedamantra}}'+
+    '\\paperw11906\\paperh16838\\margl500\\margr500\\margt'+(dense?300:400)+'\\margb'+(dense?300:400)+'\\viewkind1\n'+
+    rows.join('')+'\\pard\\sa0\\sb0\\fs2\\par\n}';
+}
 // ==CORE-END==
 
 // ================= Page logic =================
@@ -624,7 +810,7 @@ function applyCatalog(r){
   if(r.cat>=0){
     const p=CATALOG[r.cat];
     r.desc=invName(p); r.wt=uomFmt(p.wt); r.mrp=p.mrp;
-    r.hsn=p.hsn||getHsnMap()[p.name]||'';
+    r.hsn=p.hsn||getHsnMap()[p.name]||(p.was?getHsnMap()[p.was]:'')||'';
   }
 }
 
@@ -756,7 +942,8 @@ async function ensureDocx(){
   return !!window.docx;
 }
 
-async function doDownload(){
+async function doDownload(kind){
+  kind = kind==='docx' ? 'docx' : 'doc';
   const msg=$('dlMsg'); msg.className=''; msg.textContent='';
   const {f}=updateAll();
   const live=S.rows.filter(r=>(parseInt(r.qty,10)||0)>0);
@@ -766,7 +953,7 @@ async function doDownload(){
   if(!f.name) return fail('Enter the customer name.','fName');
   if(!f.orderNo) return fail('Enter an invoice number.','fOrderNo');
   if(!f.gst) return fail('Choose a GST option (or "No GST").','fGst');
-  if(!(await ensureDocx())) return fail('The Word library could not load. Check the internet connection and try again.');
+  if(kind==='docx' && !(await ensureDocx())) return fail('The .docx library could not load. Check the internet connection, or use the .doc download.');
   const totals=calc(live,f.disc,f.gst,f.trans);
   const lines=totals.lines.map(l=>({hsn:l.hsn,desc:l.desc,qty:parseInt(l.qty,10),wt:l.wt,mrpP:l.mrpP,net:l.net}));
   const billed={name:f.name,address:f.address,phone:f.phone,gstin:f.gstin,state:f.state,stateCode:f.stateCode};
@@ -775,18 +962,20 @@ async function doDownload(){
     gstin:f.sGstin||f.gstin, state:f.sState||f.state,
     stateCode:f.sState?(STATE_CODES[f.sState]||''):f.stateCode
   };
-  const doc=buildDocx({
+  const data={
     invNo:f.orderNo, date:dmy(f.iso), billed, shipped,
     range:f.range, division:f.division, commission:f.commission,
     poNo:f.poNo, poDate:f.poDate, mode:f.mode, docsThrough:f.docsThrough, transporter:f.transporter, transGstin:f.transGstin,
     lrNo:f.lrNo, insNo:f.insNo, payTerms:f.payTerms, reverse:f.reverse, propertyId:f.propertyId,
     transVia:f.via, gst:f.gst, lines, totals, stamp:f.stamp, stampData:STAMP_DATA, stampW:245, stampH:190
-  });
-  const blob=await docx.Packer.toBlob(doc);
+  };
+  let blob, ext;
+  if(kind==='docx'){ blob=await docx.Packer.toBlob(buildDocx(data)); ext='docx'; }
+  else { blob=new Blob([buildRtf(data)],{type:'application/msword'}); ext='doc'; }
   const safeNo=f.orderNo.replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'');
   const safeName=f.name.replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'');
   const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob); a.download='Invoice_'+safeNo+'_'+safeName+'.docx';
+  a.href=URL.createObjectURL(blob); a.download='Invoice_'+safeNo+'_'+safeName+'.'+ext;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);
   // remember this number so the next invoice gets the next one
@@ -823,7 +1012,8 @@ function init(){
   refreshOrderNo();
   $('readBtn').addEventListener('click',doRead);
   $('orderText').addEventListener('paste',()=>setTimeout(doRead,60));
-  $('dlBtn').addEventListener('click',doDownload);
+  $('dlBtn').addEventListener('click',()=>doDownload('doc'));
+  $('dlDocxBtn').addEventListener('click',()=>doDownload('docx'));
   $('newBtn').addEventListener('click',startNew);
   $('addBtn').addEventListener('click',()=>{S.rows.push(newRow(-1,1,null,'')); renderRows(); const ins=document.querySelectorAll('#rows tr[data-i]'); const last=ins[ins.length-1]; if(last){const d=last.querySelector('[data-f="desc"]'); if(d) d.focus();}});
   $('fDate').addEventListener('change',()=>{S.orderEdited=false; refreshOrderNo(); updateAll();});
